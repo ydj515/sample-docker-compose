@@ -6,7 +6,7 @@ services:
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.enable-remote-write-receiver
-      - --enable-feature=otlp-write-receiver
+      - --web.enable-otlp-receiver
       - --enable-feature=exemplar-storage
     # extra_hosts는 컨테이너 안의 /etc/hosts에 호스트 이름을 강제로 추가하는 설정입니다.
     # 여기서는 host.docker.internal을 Docker 호스트 게이트웨이로 매핑해서,
@@ -46,7 +46,7 @@ services:
       - /:/host:ro,rslave
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:${CADVISOR_VERSION}
+    image: ghcr.io/google/cadvisor:${CADVISOR_VERSION}
     privileged: true
     networks:
       - monitoring
