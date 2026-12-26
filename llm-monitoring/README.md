@@ -114,7 +114,7 @@ PostgreSQL 정규화 스키마에서는 대시보드와 비용 계산을 단순�
 | Tempo | `2.10.4` |
 | Grafana | `13.0.1` |
 | Alertmanager | `0.32.0` |
-| PostgreSQL | `17.9-alpine` |
+| PostgreSQL | `17.12` |
 
 버전 선정 원칙은 다음과 같다.
 

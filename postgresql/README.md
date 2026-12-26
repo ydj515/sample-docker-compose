@@ -104,14 +104,14 @@ docker compose down -v
 
 | 구성                          | PostgreSQL   | 확장                                             |
 |-----------------------------|--------------|------------------------------------------------|
-| postgresql-17               | 17.9 Alpine  | 기본 구성                                          |
+| postgresql-17               | 17.12        | 기본 구성                                          |
 | postgis                     | 17.11        | PostGIS 3.6.4                                  |
 | pgvector                    | 17.11        | pgvector 0.8.6                                 |
 | pg-search                   | 17.11        | ParadeDB 0.25.10                               |
 | timescaledb                 | 17.11        | TimescaleDB 2.30.1                             |
 | citus                       | 17.10        | Citus 14.2.0, 다중 노드 coordinator에 pg_cron 1.6.8 |
-| pg-cron                     | 17.11        | pg_cron 1.6.8                                  |
-| pg-stat-statements, pg-trgm | 17.11 Alpine | PostgreSQL contrib                             |
+| pg-cron                     | 17.12        | pg_cron 1.6.8                                  |
+| pg-stat-statements, pg-trgm | 17.12        | PostgreSQL contrib                             |
 
 확장 예제는 이미지 태그와 pg_cron 패키지 버전을 지정합니다. 이미지별 태그·아키텍처는 [image-versions.json](image-versions.json)에 기록되어 있습니다. PostGIS와 Citus는 amd64 이미지로, ARM 호스트에서는 에뮬레이션을 사용합니다.
 

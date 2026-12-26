@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-09-24",
+  "checked_at": "2026-12-26",
   "images": {
-    "postgres-alpine": {
-      "image": "postgres:17.11-alpine",
-      "postgres_version": "17.11",
+    "postgres": {
+      "image": "postgres:17.12",
+      "postgres_version": "17.12-1.pgdg13+1",
       "extension_version": null,
       "platforms": [
         "386",
@@ -16,8 +16,8 @@
       ]
     },
     "postgres-bookworm": {
-      "image": "postgres:17.11-bookworm",
-      "postgres_version": "17.11-1.pgdg12+2",
+      "image": "postgres:17.12-bookworm",
+      "postgres_version": "17.12-1.pgdg12+1",
       "extension_version": null,
       "platforms": [
         "386",
@@ -75,7 +75,7 @@
   },
   "pg_cron": {
     "version": "1.6.8",
-    "bookworm_package": "1.6.8-1.pgdg12+1",
+    "bookworm_package": "1.6.8-2.pgdg12+1",
     "trixie_package": "1.6.8-1.pgdg13+1"
   }
 }
