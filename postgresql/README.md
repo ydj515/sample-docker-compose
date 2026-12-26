@@ -113,7 +113,7 @@ docker compose down -v
 | pg-cron                     | 17.11        | pg_cron 1.6.8                                  |
 | pg-stat-statements, pg-trgm | 17.11 Alpine | PostgreSQL contrib                             |
 
-확장 예제는 이미지 digest와 pg_cron 패키지 버전을 고정합니다. 이미지별 태그·digest·아키텍처는 [image-versions.json](image-versions.json)에 기록되어 있습니다. PostGIS와 Citus는 amd64 이미지로, ARM 호스트에서는 에뮬레이션을 사용합니다.
+확장 예제는 이미지 태그와 pg_cron 패키지 버전을 지정합니다. 이미지별 태그·아키텍처는 [image-versions.json](image-versions.json)에 기록되어 있습니다. PostGIS와 Citus는 amd64 이미지로, ARM 호스트에서는 에뮬레이션을 사용합니다.
 
 ## 공통 포인트
 

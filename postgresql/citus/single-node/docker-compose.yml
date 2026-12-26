@@ -14,7 +14,7 @@ x-healthcheck: &healthcheck
 
 services:
   citus:
-    image: ${POSTGRES_IMAGE:-citusdata/citus:14.2.0-pg17@sha256:a8e720198e83d9f8bd3884a0aeb32aa1e2b426393fba96882587c9fe607d1417}
+    image: ${POSTGRES_IMAGE:-citusdata/citus:14.2.0-pg17}
     platform: linux/amd64
     env_file:
       - .env

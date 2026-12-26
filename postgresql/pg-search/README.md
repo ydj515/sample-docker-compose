@@ -28,6 +28,6 @@ SELECT extname, extversion FROM pg_extension ORDER BY extname;
 docker compose stop
 ```
 
-블로그와 동일한 ParadeDB 0.25.10 / PostgreSQL 17 이미지와 digest를 사용합니다. PG 17에 맞춰 `/var/lib/postgresql/data`에 마운트합니다. 이전 PG 18 예제와 볼륨이 섞이지 않도록 프로젝트 이름을 변경했습니다. 기존 데이터를 이전하려면 별도 백업·복원 절차가 필요합니다.
+블로그와 동일한 ParadeDB 0.25.10 / PostgreSQL 17 이미지를 사용합니다. PG 17에 맞춰 `/var/lib/postgresql/data`에 마운트합니다. 이전 PG 18 예제와 볼륨이 섞이지 않도록 프로젝트 이름을 변경했습니다. 기존 데이터를 이전하려면 별도 백업·복원 절차가 필요합니다.
 
 Compose는 같은 디렉터리의 `.env`를 변수 치환에 사용하고, `env_file`로 컨테이너에도 전달합니다. 셸에 같은 변수가 export되어 있으면 `.env`보다 우선하므로 이전 실습의 값을 해제하고 실행하세요. 계정·DB·비밀번호 변경은 기존 볼륨의 초기화 정보를 바꾸지 않습니다. `POSTGRES_IMAGE` 변경 시 PG 메이저 버전·OS·확장 호환성을 유지해야 합니다.

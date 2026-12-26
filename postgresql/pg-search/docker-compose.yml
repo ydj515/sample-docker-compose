@@ -14,7 +14,7 @@ x-healthcheck: &healthcheck
 
 services:
   search:
-    image: ${POSTGRES_IMAGE:-paradedb/paradedb:0.25.10-pg17@sha256:293e187d9007952ceeed35b3ed7b10ec996566f48795d71fb8cd5a60c5738634}
+    image: ${POSTGRES_IMAGE:-paradedb/paradedb:0.25.10-pg17}
     env_file:
       - .env
     environment: *environment
