@@ -19,7 +19,7 @@ groups:
                     type: prometheus
                     uid: prometheus
                 editorMode: code
-                expr: sum by (service_name) (rate(calls_total{status_code='STATUS_CODE_ERROR'}[10m]))
+                expr: sum by (service_name) (rate(traces_span_metrics_calls_total{status_code='STATUS_CODE_ERROR'}[10m]))
                 instant: false
                 interval: ""
                 intervalMs: 15000
