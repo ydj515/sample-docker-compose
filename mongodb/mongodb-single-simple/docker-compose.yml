@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:${MONGO_VERSION:-8.0.19}
+    image: mongo:${MONGO_VERSION:-8.3.18}
     restart: unless-stopped
     env_file:
       - .env

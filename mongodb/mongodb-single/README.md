@@ -4,7 +4,7 @@ MongoDB 단일 인스턴스와 `mongo-express`를 함께 실행하는 Docker Com
 
 ## 구성
 
-- MongoDB: `8.0.19`
+- MongoDB: `8.3.18`
 - mongo-express: `1.0.2`
 - 데이터 영속성: Docker named volume `mongo_data`
 - 기동 안정성: MongoDB `healthcheck` 적용
