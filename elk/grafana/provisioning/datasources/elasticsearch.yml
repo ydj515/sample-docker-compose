@@ -12,7 +12,6 @@ datasources:
     jsonData:
       index: ${GRAFANA_LOG_INDEX_PATTERN}
       timeField: "@timestamp"
-      interval: Daily
 
   - name: Elasticsearch Metrics
     type: elasticsearch
@@ -25,4 +24,3 @@ datasources:
     jsonData:
       index: ${GRAFANA_METRIC_INDEX_PATTERN}
       timeField: "@timestamp"
-      interval: Daily

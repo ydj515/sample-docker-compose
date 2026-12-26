@@ -4,7 +4,7 @@ x-elasticsearch-common: &elasticsearch-common
   build:
     context: ./elasticsearch
     args:
-      ELASTICSEARCH_VERSION: ${ELASTIC_VERSION:-9.3.1} # 기본값: 9.3.1
+      ELASTICSEARCH_VERSION: ${ELASTIC_VERSION:-9.5.9} # 기본값: 9.5.9
       ELASTICSEARCH_IMAGE: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch} # 기본값: 공식 Elasticsearch 이미지
   restart: unless-stopped
   depends_on:
@@ -22,7 +22,7 @@ x-elasticsearch-common: &elasticsearch-common
 
 services:
   setup-certs:
-    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch}:${ELASTIC_VERSION:-9.3.1}
+    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch}:${ELASTIC_VERSION:-9.5.9}
     user: "0"
     command: ["/bin/bash", "/usr/local/bin/generate-certs.sh"]
     volumes:
@@ -181,7 +181,7 @@ services:
       - es_ingest01_data:/usr/share/elasticsearch/data
 
   setup-users:
-    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch}:${ELASTIC_VERSION:-9.3.1}
+    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch}:${ELASTIC_VERSION:-9.5.9}
     restart: "no"
     depends_on:
       - es-master01
@@ -206,7 +206,7 @@ services:
       - elastic
 
   kibana:
-    image: ${KIBANA_IMAGE:-docker.elastic.co/kibana/kibana}:${ELASTIC_VERSION:-9.3.1} # 기본값: 공식 Kibana 이미지
+    image: ${KIBANA_IMAGE:-docker.elastic.co/kibana/kibana}:${ELASTIC_VERSION:-9.5.9} # 기본값: 공식 Kibana 이미지
     restart: unless-stopped
     depends_on:
       setup-users:
@@ -226,7 +226,7 @@ services:
       - elastic
 
   logstash:
-    image: ${LOGSTASH_IMAGE:-docker.elastic.co/logstash/logstash}:${ELASTIC_VERSION:-9.3.1} # 기본값: 공식 Logstash 이미지
+    image: ${LOGSTASH_IMAGE:-docker.elastic.co/logstash/logstash}:${ELASTIC_VERSION:-9.5.9} # 기본값: 공식 Logstash 이미지
     restart: unless-stopped
     depends_on:
       setup-users:
@@ -254,7 +254,7 @@ services:
       - elastic
 
   metricbeat:
-    image: ${METRICBEAT_IMAGE:-docker.elastic.co/beats/metricbeat}:${ELASTIC_VERSION:-9.3.1} # 기본값: 공식 Metricbeat 이미지
+    image: ${METRICBEAT_IMAGE:-docker.elastic.co/beats/metricbeat}:${ELASTIC_VERSION:-9.5.9} # 기본값: 공식 Metricbeat 이미지
     restart: unless-stopped
     user: root
     depends_on:
@@ -285,7 +285,7 @@ services:
       - elastic
 
   grafana:
-    image: ${GRAFANA_IMAGE:-grafana/grafana-oss}:${GRAFANA_VERSION:-11.5.2} # 기본값: 11.5.2
+    image: ${GRAFANA_IMAGE:-grafana/grafana}:${GRAFANA_VERSION:-13.4.1} # 기본값: 13.4.1
     restart: unless-stopped
     depends_on:
       setup-users:

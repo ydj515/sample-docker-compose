@@ -59,8 +59,8 @@ cat testdata/logstash-sample.log | nc localhost 50000
 
 ## 기본 버전
 
-- Elastic Stack: `9.3.1`
-- Grafana OSS: `11.5.2`
+- Elastic Stack: `9.5.9`
+- Grafana: `13.4.1`
 
 ## 운영 메모
 
