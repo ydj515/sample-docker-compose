@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_NAME:-otel-demo}
 
 services:
   otel-collector:
-    image: ${COLLECTOR_CONTRIB_IMAGE:-otel/opentelemetry-collector-contrib:0.147.0}
+    image: ${COLLECTOR_CONTRIB_IMAGE:-otel/opentelemetry-collector-contrib:0.167.0}
     restart: unless-stopped
     volumes:
       - ./collector/otel-config.yaml:/etc/otelcol-contrib/config.yaml
@@ -25,7 +25,7 @@ services:
       - default
 
   jaeger:
-    image: ${JAEGER_IMAGE:-jaegertracing/jaeger:2.16.0}
+    image: ${JAEGER_IMAGE:-jaegertracing/jaeger:2.20.0} # 2.21부터 Grafana 데이터소스가 쓰는 /api/services 제거
     restart: unless-stopped
     user: "0:0"
     command:
@@ -43,15 +43,16 @@ services:
       - default
 
   prometheus:
-    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v2.48.0}
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v3.13.7}
     restart: unless-stopped
     ports:
       - "${PROMETHEUS_HOST_PORT:-9090}:9090"
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.enable-remote-write-receiver
-      - --enable-feature=otlp-write-receiver # 추후 버전에선 --web.enable-otlp-receiver
+      - --web.enable-otlp-receiver
       - --enable-feature=exemplar-storage
+      - --enable-feature=promql-experimental-functions # 대시보드의 double_exponential_smoothing에 필요
       - --storage.tsdb.path=/prometheus
       # 로컬 개발 권장값: 15d
       # Prometheus 공식 time 기본값: 15d
@@ -67,7 +68,7 @@ services:
       - default
 
   tempo:
-    image: ${TEMPO_IMAGE:-grafana/tempo:2.10.2}
+    image: ${TEMPO_IMAGE:-grafana/tempo:2.10.11}
     restart: unless-stopped
     user: "0:0"
     command:
@@ -84,7 +85,7 @@ services:
       - default
 
   loki:
-    image: ${LOKI_IMAGE:-grafana/loki:3.0.0}
+    image: ${LOKI_IMAGE:-grafana/loki:3.6.24}
     restart: unless-stopped
     user: "0:0"
     ports:
@@ -98,7 +99,7 @@ services:
       - default
 
   alloy:
-    image: ${ALLOY_IMAGE:-grafana/alloy:v1.12.1}
+    image: ${ALLOY_IMAGE:-grafana/alloy:v1.22.1}
     restart: unless-stopped
     user: "0:0"
     ports:
@@ -119,7 +120,7 @@ services:
       - default
 
   grafana:
-    image: ${GRAFANA_IMAGE:-grafana/grafana:11.5.2}
+    image: ${GRAFANA_IMAGE:-grafana/grafana:13.4.1}
     restart: unless-stopped
     ports:
       - "${GRAFANA_HOST_PORT:-3000}:3000"
@@ -139,7 +140,7 @@ services:
       - default
 
   node-exporter:
-    image: ${NODE_EXPORTER_IMAGE:-prom/node-exporter:v1.9.1}
+    image: ${NODE_EXPORTER_IMAGE:-prom/node-exporter:v1.13.1}
     restart: unless-stopped
     ports:
       - "${NODE_EXPORTER_HOST_PORT:-9100}:9100"

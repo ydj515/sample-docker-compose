@@ -26,7 +26,6 @@ distributor:
           endpoint: 0.0.0.0:4318
         grpc:
           endpoint: 0.0.0.0:4317
-    opencensus:
 
 ingester:
   # 로컬 개발 권장값: 5m
