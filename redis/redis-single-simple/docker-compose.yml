@@ -1,6 +1,6 @@
 services:
   redis:
-    image: redis:${REDIS_VERSION:-7.4-alpine}
+    image: redis:${REDIS_VERSION:-8.12-alpine}
     env_file:
       - .env
     ports:

@@ -30,7 +30,6 @@ cp .env-sample .env
 
 - `REDIS_VERSION`
 - `REDIS_NODE_1_PORT` ~ `REDIS_NODE_6_PORT`
-- `REDIS_NODE_1_BUS_PORT` ~ `REDIS_NODE_6_BUS_PORT`
 
 ## composition
 
@@ -149,6 +148,12 @@ redis-cli -c -h 127.0.0.1 -p 7001
 - 외부 클라이언트 경로: `cluster-announce-hostname localhost`
 - 클라이언트가 hostname 기반 엔드포인트를 우선 보도록 `cluster-preferred-endpoint-type hostname` 사용
 
+### cluster bus port
+
+- bus port(`17001~17006`)는 노드 간 통신에만 쓰이므로 호스트에 공개하지 않습니다.
+- 이 예제는 TLS를 사용하지 않아 `cluster-bus-port-protected-mode no`를 지정합니다. Redis 8.12부터는 이 설정이나 `tls-cluster yes`가 없으면 노드가 기동하지 않습니다.
+- bus port에는 인증이 없으므로 신뢰할 수 없는 컨테이너를 같은 네트워크에 연결하지 않습니다. 여러 호스트에 배치할 때는 `tls-cluster yes`를 사용합니다.
+
 ## redis.conf
 
 각 노드는 포트와 announce 값만 다르고 나머지 전략은 동일합니다.
@@ -164,6 +169,7 @@ appendonly yes
 dir /data
 bind 0.0.0.0
 protected-mode no
+cluster-bus-port-protected-mode no
 cluster-announce-ip 172.31.0.11
 cluster-announce-port 7001
 cluster-announce-bus-port 17001

@@ -74,7 +74,7 @@ RLS가 정지하면 정상 backend로 우회하지 않고 HTTP 500을 반환합�
 - 위험: Redis 손실·만료·정책 키 변경은 사용량에 영향을 줍니다. AOF를 사용하지만 강제 장애·디스크 손실·Redis failover의 무손실성은 검증하지 않습니다. 모든 허용 요청에 원격 판정 비용이 추가되며 처리량 벤치마크는 하지 않았습니다.
 - 예외: Redis/RLS 포트는 호스트에 노출하지 않습니다. 내부 통신의 TLS·인증과 운영용 사용자 인증은 이 단계에 포함하지 않습니다. Redis volume 삭제는 카운터 삭제이므로 복원 명령에 포함하지 않습니다.
 
-`envoyproxy/ratelimit:master`는 검증 시점의 digest로 고정했으며, Redis는 `redis:7.4-alpine` 태그를 사용합니다.
+`envoyproxy/ratelimit:master`는 검증 시점의 digest로 고정했으며, Redis는 `redis:8.12-alpine` 태그를 사용합니다.
 이후 태그가 이동해도 동일한 이미지를 사용하며, digest 갱신은 별도 검증 후 수행합니다.
 공식 근거: [agentgateway rate limits](https://agentgateway.dev/docs/standalone/latest/documentation/configuration/resiliency/rate-limits/),
 [Envoy Rate Limit 구현과 Redis 설정](https://github.com/envoyproxy/ratelimit).
