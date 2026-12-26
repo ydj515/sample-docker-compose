@@ -2,7 +2,7 @@ name: agentgateway-single
 
 services:
   agentgateway:
-    image: ${AGENTGATEWAY_IMAGE:-cr.agentgateway.dev/agentgateway:v1.6.0}
+    image: ${AGENTGATEWAY_IMAGE:-cr.agentgateway.dev/agentgateway:v1.8.1}
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     command: ["-f", "/config/config.yaml"]
     ports:

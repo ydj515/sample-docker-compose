@@ -1,6 +1,6 @@
 # agentgateway
 
-agentgateway v1.6.0으로 MCP 프록시, 정책, 인증과 연결 보안을 실습합니다.
+agentgateway v1.8.1로 MCP 프록시, 정책, 인증과 연결 보안을 실습합니다.
 MCP·Mock A2A 서버는 저장소의 소스로 직접 빌드합니다. 실제 LLM 정책 검증은 보류 상태입니다.
 
 ## 시작하기
@@ -15,6 +15,19 @@ MCP·Mock A2A 서버는 저장소의 소스로 직접 빌드합니다. 실제 LL
 두 모드는 Compose 프로젝트명과 기본 포트가 달라 동시에 실행할 수 있습니다. 같은 모드 안의 실습은 전환 실행합니다.
 
 HA는 Gateway 프로세스 1개 장애를 실습합니다. 단일 호스트·Nginx·MCP 서버는 각각 단일 장애 지점입니다.
+
+## v1.8.1 전환 기록 (2026-12-26)
+
+각 문서의 검증 기록은 v1.6.0에서 작성했습니다. v1.8.1에서 single·HA의 모든 정책·인증 테스트를 다시 실행했고, 달라진 점은 오류 문구뿐입니다.
+
+| 상황 | v1.6.0 | v1.8.1 |
+| --- | --- | --- |
+| 권한 없는 MCP 도구 호출 (-32602) | `Unknown tool: add` | `unknown resource` |
+| backend TLS 검증 실패 (HTTP 503) | `invalid peer certificate` | `upstream connection failed` |
+
+- 상세 원인은 응답이 아니라 Gateway 로그에서 확인합니다.
+- 설정 파일을 읽기 전용으로 마운트하므로 session key가 저장되지 않아 `MCP session IDs are not encrypted` 경고가 남습니다. 암호화하려면 `SESSION_KEY`를 지정합니다.
+- 미러 본문 미지원과 `attempts: 3`의 총 4회 전달은 v1.8.1에서도 같습니다.
 
 ## 실습 권장 순서
 

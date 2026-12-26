@@ -72,7 +72,7 @@ def kind(result):
     if status in (401, 403):
         return f'http-{status}'
 
-    if payload.get('error', {}).get('message') == 'Unknown tool: add':
+    if payload.get('error', {}).get('message') == 'unknown resource':
         return 'tool-denied'
 
     result = payload.get('result', {})

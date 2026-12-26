@@ -14,7 +14,7 @@
 | 조건 | 관찰 결과 |
 | --- | --- |
 | 인증 누락·틀린 키 | 버킷 소진 전후 모두 HTTP 401 |
-| 정상 키, 권한 없는 add | MCP 오류 `Unknown tool: add` |
+| 정상 키, 권한 없는 add | MCP 오류 `Unknown tool: add` (v1.8.1은 `unknown resource`) |
 | 정상 키, 허용 도구, 버킷 소진 | HTTP 200 안의 `isError: true`, rate limit exceeded |
 | 정상 키, add 권한 없음 + 버킷 소진 | rate limit 오류가 반환됨 |
 | viewer 키 + 위조 x-demo-role: calculator | add 여전히 거부 |

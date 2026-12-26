@@ -78,7 +78,7 @@ Nginx 시작 프로세스는 해당 leaf 키를 읽습니다. 샘플 HA 두 repl
 - 클라이언트가 CA를 신뢰하지 않거나 잘못된 CA를 사용하면 TLS 검증 실패.
 - 올바른 CA라도 SNI/검증 호스트를 `wrong.invalid`로 지정하면 클라이언트가 차단.
 - `/tls-check/good`: 올바른 CA와 backend 호스트명으로 HTTP 200.
-- `/tls-check/bad-ca`, `/tls-check/bad-host`: v1.6.0에서 `invalid peer certificate`와 HTTP 503. 정상 응답으로 대체하지 않음.
+- `/tls-check/bad-ca`, `/tls-check/bad-host`: v1.6.0에서 `invalid peer certificate`, v1.8.1에서 `upstream connection failed`와 HTTP 503. 정상 응답으로 대체하지 않음.
 - Nginx HTTPS 경유 6회 호출에서 서로 다른 두 upstream의 `:3443` 연결 확인.
 - 새 생성기 출력으로 별도 로컬 TLS 서버에 연결해 Python 기본 엄격 검증 통과.
 - 이미지 빌드의 기존 Node 테스트 4개 통과. `insecure`, `insecureHost`, curl `-k`로 검증을 우회하지 않음.

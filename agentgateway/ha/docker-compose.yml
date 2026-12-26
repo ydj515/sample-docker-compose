@@ -1,7 +1,7 @@
 name: agentgateway-ha
 
 x-gateway: &gateway
-  image: ${AGENTGATEWAY_IMAGE:-cr.agentgateway.dev/agentgateway:v1.6.0}
+  image: ${AGENTGATEWAY_IMAGE:-cr.agentgateway.dev/agentgateway:v1.8.1}
   user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
   command: ["-f", "/config/config.yaml"]
   depends_on:
@@ -27,7 +27,7 @@ services:
       - ./data/gateway-2:/data
 
   load-balancer:
-    image: nginx:1.28-alpine
+    image: nginx:1.30.9-alpine
     ports:
       - "127.0.0.1:${AGENTGATEWAY_MCP_PORT:-13000}:3000"
     volumes:

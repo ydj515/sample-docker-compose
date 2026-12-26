@@ -73,7 +73,7 @@ a = Client('client-a', 'viewer')
 assert {t['name'] for t in a.rpc('tools/list', {})['result']['tools']} == {'echo'}
 
 blocked = a.rpc('tools/call', {'name': 'add', 'arguments': {'a': 2, 'b': 3}})
-assert blocked['error']['message'] == 'Unknown tool: add', blocked
+assert blocked['error']['message'] == 'unknown resource', blocked
 
 success(a.echo(), 'multi-ok')
 # Both replicas may have a bucket for the same client when testing HA.

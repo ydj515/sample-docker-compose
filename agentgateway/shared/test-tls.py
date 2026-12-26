@@ -70,7 +70,7 @@ for base in [args.http_base, args.https_base]:
 
     for path in ['/tls-check/bad-ca', '/tls-check/bad-host']:
         code, body = request(base, path)
-        assert code == 503 and 'invalid peer certificate' in str(body), (path, code, body)
+        assert code == 503 and 'upstream connection failed' in str(body), (path, code, body)
         print(f'PASS: {base}{path}: backend TLS rejected with HTTP 503')
 
 for ctx in [ssl.create_default_context(), ssl.create_default_context(cafile=args.cert_dir + '/wrong-ca.crt')]:

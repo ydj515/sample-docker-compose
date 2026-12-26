@@ -296,7 +296,7 @@ for url in urls:
         if can_add:
             assert status == 200 and payload.get('result', {}).get('content', [{}])[0].get('text') == '5', 'Add failed'
         else:
-            assert status == 400 and payload.get('error', {}).get('message') == 'Unknown tool: add', f'Viewer add was not denied: HTTP {status}, error={payload.get("error")}, isError={payload.get("result",{}).get("isError")}'
+            assert status == 400 and payload.get('error', {}).get('message') == 'unknown resource', f'Viewer add was not denied: HTTP {status}, error={payload.get("error")}, isError={payload.get("result",{}).get("isError")}'
 
     parsed = urllib.parse.urlsplit(url)
     metadata_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, '/.well-known/oauth-protected-resource' + parsed.path, '', ''))

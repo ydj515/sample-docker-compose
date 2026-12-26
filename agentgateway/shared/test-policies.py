@@ -68,7 +68,7 @@ status, payload = rpc('tools/call', {'name': 'echo', 'arguments': {'message': 'p
 assert status == 200 and payload['result']['content'][0]['text'] == 'policy-ok', (status, payload)
 
 status, payload = rpc('tools/call', {'name': 'add', 'arguments': {'a': 1, 'b': 2}}, 4)
-assert status in (200, 400) and payload.get('error', {}).get('code') == -32602 and payload['error']['message'] == 'Unknown tool: add', (status, payload)
+assert status in (200, 400) and payload.get('error', {}).get('code') == -32602 and payload['error']['message'] == 'unknown resource', (status, payload)
 print('PASS: echo visible/allowed; add hidden/denied', flush=True)
 
 request = urllib.request.Request(url, method='OPTIONS', headers={

@@ -55,8 +55,8 @@ def check(name, path, failures, expected_status, expected_attempts, method='GET'
 
 
 check('two failures then success', '/resilience/retry', 2, 200, 3)
-# Pinned v1.6.0 performs four deliveries for attempts=3, including the initial one.
-check('retry exhausted (v1.6.0 observed count)', '/resilience/retry', 10, 503, 4)
+# v1.6.0 and v1.8.1 perform four deliveries for attempts=3, including the initial one.
+check('retry exhausted (observed count)', '/resilience/retry', 10, 503, 4)
 check('unlisted status is not retried', '/resilience/retry', 10, 400, 1, status=400)
 check('POST is replayed when retries enabled', '/resilience/retry', 2, 200, 3, method='POST')
 check('POST without retry policy', '/resilience/no-retry', 2, 503, 1, method='POST')

@@ -72,7 +72,7 @@ routes:
         backend: {host: 'mirror-demo:3005'}
         percentage: 1.0
     backends: [{host: 'mcp-demo:3005'}]
-  # Diagnostic only: v1.6.0 drops mirror bodies even with explicit buffering.
+  # Diagnostic only: v1.6.0 and v1.8.1 drop mirror bodies even with explicit buffering.
   - matches: [{path: {exact: /processing/mirror-buffered}}]
     policies:
       buffer:
