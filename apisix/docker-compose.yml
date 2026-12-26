@@ -24,7 +24,6 @@ x-apisix-base: &apisix-base
     - ./apisix/config.template.yaml:/usr/local/apisix/conf/config-template.yaml:ro
     - ./apisix/plugins:/opt/apisix/plugins:ro
     - ./apisix/libs:/usr/local/apisix/libs:ro
-    - ./apisix/override/util.lua:/usr/local/apisix/apisix/plugins/limit-req/util.lua:ro
   depends_on:
     redis:
       condition: service_started

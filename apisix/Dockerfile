@@ -1,4 +1,4 @@
-ARG APISIX_BASE_IMAGE=apache/apisix:3.11.0-debian
+ARG APISIX_BASE_IMAGE=apache/apisix:3.21.0-debian
 FROM ${APISIX_BASE_IMAGE}
 
 USER root

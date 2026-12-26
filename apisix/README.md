@@ -23,7 +23,7 @@ docker compose up -d --build
 
 - `backend` : APISIX 샘플 upstream 의 기본 대상으로 사용하는 내부 API 서비스입니다. `/api/health` 와 `/api/*` 를 200으로 응답합니다.
 - `nginx` : user의 HTTP request를 round robbin으로 apisix * 2에 전달합니다.
-- `apisix` : gateway로써 라우팅정보를 바탕으로 받은 요청을 upstream으로 전달합니다. Java plugin 실행을 위해 `apache/apisix:3.11.0-debian` 기반 이미지에 Java와 `envsubst` 를 추가하고, 시작 시 `.env` 값을 기준으로 실제 APISIX 설정 파일을 렌더링합니다.
+- `apisix` : gateway로써 라우팅정보를 바탕으로 받은 요청을 upstream으로 전달합니다. Java plugin 실행을 위해 `apache/apisix:3.21.0-debian` 기반 이미지에 Java와 `envsubst` 를 추가하고, 시작 시 `.env` 값을 기준으로 실제 APISIX 설정 파일을 렌더링합니다.
 - `redis` : rate limit을 공유하기 위한 storage로 사용됩니다.
 - `etcd` : apisix의 설정정보를 공유하기위한 3노드 cluster storage입니다.
 - `prometheus` : metric 수집 및 저장하는 TSDB입니다.
@@ -125,8 +125,8 @@ curl -i http://127.0.0.1:8081/api/health
 ### apisix plugin
 
 - `active_health_control.lua` : apisix에서 라우팅되는 upstream을 active 방식으로 health check하는 plugin 입니다.
-- `utli.lua` : 기존 util.lua를 ovveride하는 plugin입니다. 현재 dynamic_throttling plugin이 rate limit을 변경하면서 `modifiedIndex`의 값에 따라서 생기는 redis에 rate limit 관련 key에 대해 ttl을 추가하기 위한 plugin 입니다.
-  - rate limit 관련 redis key : `limit_req:{routeId}route{modifiedIndex}excess`, `limit_req:{routeId}route{modifiedIndex}last`
+- `util.lua` : APISIX 3.11에서 `limit-req` 의 redis key에 ttl을 추가하려고 기존 util.lua를 override하던 파일입니다. 3.21은 기본 구현이 ttl을 설정하므로 더 이상 mount하지 않습니다.
+  - rate limit 관련 redis key : `limit_req:/apisix/routes/{routeId}:{version}:{key}` (hash 1개)
 - `apisix-demo-jar-with-dependencies.jar` : `ext-plugin-pre-req` 으로써 springboot로 작업되어있습니다. header 체크를 한다던지의 추가 기능을 수행할 수 있습니다.
   - route 설정시 PluginFilter 이름과 동일하게 설정합니다.
     - route 설정
@@ -243,8 +243,10 @@ curl -i -X GET http://127.0.0.1:9280/apisix/admin/routes \
 
 > 위에서 modifiedIndex값에 해당하는 route{id}로 잡힘. 즉, route 정보가 업데이트 된다면 이미 공유되던 ratelimit 값이 바뀜을 주의.
 
-"limit_req:3route32last" => 1742868395840 : 마지막 요청이 처리된 타임스탬프
-1) "limit_req:3route32excess" => integer : 버스트(burst) 제한을 초과한 요청 개수를 나타냄. 현재 bucket에 누적된 초과 요청 수. excess 값은 10이 됨 -> "10개의 요청이 rate+burst를 넘어서 차단됐다"는 뜻
+APISIX 3.21은 key 하나에 두 field를 담은 hash로 저장합니다. (`HGETALL limit_req:/apisix/routes/1000:<version>:1000`)
+
+- `last` => 1742868395840 : 마지막 요청이 처리된 타임스탬프
+- `excess` => integer : 버스트(burst) 제한을 초과한 요청 개수를 나타냄. 현재 bucket에 누적된 초과 요청 수. excess 값은 10이 됨 -> "10개의 요청이 rate+burst를 넘어서 차단됐다"는 뜻
 
 ### redis cluster 적용
 
