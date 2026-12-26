@@ -474,11 +474,11 @@
           },
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select event_time, trace_id, span_id, event_kind, item_id, arguments_size, correlated_span_name, correlated_span_duration_ms, user_id, team, conversation_id from codex_trace_log_correlation_dashboard where $__timeFilter(event_time) and event_source = 'fn_call' and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${trace_id:text}$v$ = $v$All$v$ or trace_id = $v$${trace_id:text}$v$) order by event_time desc limit 100;",
+          "rawSql": "select c.event_time, c.trace_id, c.span_id, c.tool_name, t.tool_decision, c.item_id as tool_call_id, c.correlated_span_name, c.correlated_span_duration_ms, c.user_id, c.team, c.conversation_id from codex_trace_log_correlation_dashboard c join codex_tool_events_dashboard t on t.trace_id = c.trace_id and t.tool_call_id = c.item_id and t.event_time = c.event_time and t.event_name = c.event_name where $__timeFilter(c.event_time) and c.event_source = 'tool' and c.event_name = 'codex.tool_decision' and ($v$${team:text}$v$ = $v$All$v$ or c.team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or c.user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or c.conversation_id = $v$${conversation_id:text}$v$) and ($v$${trace_id:text}$v$ = $v$All$v$ or c.trace_id = $v$${trace_id:text}$v$) order by c.event_time desc limit 100;",
           "refId": "A"
         }
       ],
-      "title": "최근 fn_call Correlation",
+      "title": "최근 Tool Decision Correlation",
       "type": "table"
     },
     {

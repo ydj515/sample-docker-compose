@@ -152,7 +152,7 @@ order by event_time desc
 limit 20;
 ```
 
-현재 실제 Codex 세션에서는 `response.function_call_arguments.*` 이벤트가 항상 관찰되지 않을 수 있으므로, 결과가 `0건`이면 대시보드나 SQL이 깨진 것이 아니라 원본 이벤트가 없는 상태일 수 있다.
+현재 실제 Codex 세션에서는 `response.function_call_arguments.*` 이벤트가 항상 관찰되지 않을 수 있으므로, 결과가 `0건`이면 SQL이 깨진 것이 아니라 원본 이벤트가 없는 상태일 수 있다. Codex `0.178.0` 기준으로 이 이벤트에는 `item_id`, `arguments_size`, `trace_id`가 없어, Grafana 대시보드는 `fn_call` 대신 `codex_tool_events`의 `codex.tool_decision`, `codex.tool_result`를 사용한다.
 
 ### 6. approval span 확인
 
@@ -192,7 +192,7 @@ limit 20;
 - `느린 Span Top 100`
 - `최근 API Request Correlation`
 - `최근 Tool Call Correlation`
-- `최근 fn_call Correlation`
+- `최근 Tool Decision Correlation`
 - `최근 Approval Span`
 
 ### 8. 실제 Trace Explore 확인

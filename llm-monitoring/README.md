@@ -195,6 +195,7 @@ docker compose up -d
 [otel]
 environment = "local"
 log_user_prompt = false
+tool_result.max_bytes = 0
 
 exporter = { otlp-http = {
   endpoint = "http://localhost:4318/v1/logs",
@@ -214,6 +215,12 @@ trace_exporter = { otlp-http = {
   headers = { "x-codex-ingest-token" = "USER_SPECIFIC_TOKEN" }
 }}
 ```
+
+`tool_result.max_bytes = 0`은 `codex.tool_result` 로그의 tool 출력 원문을 막는다. 지정하지 않으면 출력마다 최대 2048 bytes가 Loki에 저장된다.
+
+- Codex 화면과 모델에 전달되는 출력에는 영향이 없다.
+- 출력 대신 짧은 생략 문구가 전송되므로 `tool_output_size`와 이를 쓰는 대시보드 컬럼은 실제 출력 크기를 뜻하지 않는다.
+- 실행 명령 등 tool 인자(`arguments`)는 이 설정으로 막을 수 없다. 대신 collector의 `attributes/drop_tool_arguments` processor가 저장 전에 삭제하므로 Loki에서 실행 명령을 조회할 수 없다.
 
 추가로, OpenAI로 전송되는 익명 usage/health metrics까지 끄고 싶다면 별도 analytics 설정을 사용할 수 있다.
 
@@ -278,6 +285,33 @@ docker compose exec -T cron-scheduler \
 현재 구현 기준으로 `expires_at`는 조회와 운영 기록에는 사용되지만, gateway가 이를 보고 자동으로 `403` 차단을 하지는 않는다. 만료 통제가 필요하면 현재는 `revoke`를 사용해야 한다.
 
 상세 운영 절차는 [docs/RUNBOOK-INGEST-TOKEN.md](docs/RUNBOOK-INGEST-TOKEN.md)에 정리돼 있다.
+
+## 6.0 Claude Code 설정 예시
+
+Claude Code도 같은 `ingest-gateway`로 OTLP를 보낼 수 있다. [examples/claude.settings.json.example](examples/claude.settings.json.example)의 `env` 항목을 사용자 설정 `~/.claude/settings.json`에 병합하고, `USER_SPECIFIC_TOKEN`을 발급받은 ingest token으로 치환한 뒤 새 세션을 시작한다. 기존 설정 파일이 있으면 덮어쓰지 않는다.
+
+- 프로젝트의 `.claude/settings.json`, `.claude/settings.local.json`에 넣은 OTel exporter 변수는 Claude Code가 무시한다(`v2.1.282` 이상). 반드시 사용자 설정, managed settings 또는 shell 환경 변수로 지정한다.
+- `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative`를 권장한다. Claude Code 기본값은 `delta`이고 Prometheus Remote Write는 `cumulative`만 저장한다. 이 저장소의 collector는 `deltatocumulative` processor로 `delta`도 변환하지만, 처음부터 `cumulative`로 보내면 collector의 변환 상태에 의존하지 않는다.
+- `OTEL_METRICS_INCLUDE_SESSION_ID`는 기본값(`true`)을 유지한다. 끄면 동시에 실행한 세션의 누적값이 같은 시계열로 섞인다.
+- `OTEL_LOG_*`는 `0`으로 두어 prompt, 응답, tool 입력/출력 원문을 보내지 않는다. 로그인한 계정의 `user.email`은 이 설정과 관계없이 전송된다.
+- trace는 beta 기능이다. 필요 없으면 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`와 `OTEL_TRACES_EXPORTER`를 제거한다.
+
+| 데이터 | 조회 위치 | 이름 |
+|--------|-----------|------|
+| 이벤트 | Loki | `{service_name=~"claude-code.*"}` (데스크톱 앱은 `claude-code-desktop`) |
+| 토큰 | Prometheus | `claude_code_token_usage_tokens_total` |
+| 비용(추정) | Prometheus | `claude_code_cost_usage_USD_total` |
+| 트레이스 | Tempo | `claude_code.interaction` |
+
+사용자/모델별 비용은 Loki에서 아래처럼 조회할 수 있다.
+
+```logql
+sum by (resolved_user_id, model) (
+  sum_over_time({service_name=~"claude-code.*"} | event_name="api_request" | unwrap cost_usd [$__range])
+)
+```
+
+현재 PostgreSQL 정규화 스크립트와 `Codex *` 대시보드는 Codex 이벤트만 처리한다. Claude Code 데이터는 Grafana Explore에서 Loki, Prometheus, Tempo로 조회한다.
 
 ## 6.1 Identity Resolution 모델
 
@@ -534,6 +568,9 @@ bash scripts/install_codex_local_helper.sh
 - `configs/otel-collector/config.yaml`
   - OTLP gRPC/HTTP receiver
   - Loki OTLP ingest / Prometheus Remote Write / Tempo OTLP gRPC fan-out
+  - `attributes/drop_tool_arguments` processor로 log의 `arguments` attribute 삭제
+  - `transform/unique_log_body` processor로 log 본문에 이벤트 이름, session ID, 순번(`event.sequence`) 추가. Loki가 시각과 본문이 같은 log를 중복으로 보고 버리는 것을 막는다. JSON 본문은 바꾸지 않는다.
+  - `deltatocumulative` processor로 Codex의 `delta` metric을 `cumulative`로 변환
   - Collector self-metrics (`:8888`)
   - health endpoint (`:13133`)
 - `Dockerfile.ingest-gateway`
@@ -587,6 +624,8 @@ bash scripts/install_codex_local_helper.sh
   - local helper 정규화 테이블과 prompt turn/session/candidate view 생성
 - `configs/postgres/init/012-usage-context-schema.sql`
   - usage event에 local helper 기반 repository context를 보강하고 cost view와 연동
+- `examples/claude.settings.json.example`
+  - Claude Code telemetry를 gateway로 보내는 사용자 설정 예시
 - `examples/codex.local-helper.toml.example`
   - local helper privacy / 수집 범위 설정 예시
 - `scripts/send_sample_otel.py`

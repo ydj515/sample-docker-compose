@@ -516,7 +516,7 @@
         "y": 36
       },
       "id": 11,
-      "title": "Tool Invocation Funnel (function_call_arguments)",
+      "title": "Tool Decision → Result",
       "type": "row"
     },
     {
@@ -571,11 +571,11 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select now() as time, count(*) as value from codex_fn_call_events_dashboard where $__timeFilter(event_time) and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and is_done = false;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select now() as time, count(*) as value from calls;",
           "refId": "A"
         }
       ],
-      "title": "FnCall Delta 이벤트 수",
+      "title": "Tool Decision 수",
       "type": "stat"
     },
     {
@@ -596,7 +596,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "unit": "percent"
         },
         "overrides": []
       },
@@ -630,11 +631,11 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select now() as time, count(*) as value from codex_fn_call_events_dashboard where $__timeFilter(event_time) and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and is_done = true;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select now() as time, round(100.0 * count(*) filter (where tool_decision like 'approved%') / nullif(count(*), 0), 2) as value from calls;",
           "refId": "A"
         }
       ],
-      "title": "FnCall Done 이벤트 수",
+      "title": "승인률(%)",
       "type": "stat"
     },
     {
@@ -698,12 +699,13 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select now() as time, coalesce(round(100.0 * count(distinct te.tool_call_id)::numeric / nullif(count(distinct fc.item_id), 0), 2), 0) as value from codex_fn_call_events_dashboard fc left join codex_tool_events_dashboard te   on fc.item_id = te.tool_call_id   and coalesce(fc.session_id, '') = coalesce(te.session_id, '')   and te.event_name = 'codex.tool_decision' where $__timeFilter(fc.event_time) and ($v$${team:text}$v$ = $v$All$v$ or fc.team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or fc.user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or fc.conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or fc.repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or fc.model = $v$${model:text}$v$) and fc.is_done = true;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select now() as time, round(100.0 * count(result_at) / nullif(count(*), 0), 2) as value from calls;",
           "refId": "A"
         }
       ],
-      "title": "Decision 연결률(%)",
-      "type": "stat"
+      "title": "Result 연결률(%)",
+      "type": "stat",
+      "description": "승인/거부 판정 중 tool_result가 기록된 비율. 거부, 중단, 실행 중인 호출은 result가 없다."
     },
     {
       "datasource": {
@@ -724,7 +726,7 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -758,12 +760,13 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select now() as time, coalesce(round((percentile_cont(0.95) within group (order by arguments_size))::numeric, 0), 0) as value from codex_fn_call_events_dashboard where $__timeFilter(event_time) and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and is_done = true and arguments_size is not null;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select now() as time, round((percentile_cont(0.95) within group (order by decision_to_result_ms))::numeric, 0) as value from calls where result_at is not null;",
           "refId": "A"
         }
       ],
-      "title": "Arguments p95 Size",
-      "type": "stat"
+      "title": "Decision → Result p95",
+      "type": "stat",
+      "description": "첫 판정 시각부터 result 기록 시각까지의 소요 시간. 첫 판정 이전의 승인 대기 시간은 포함하지 않는다."
     },
     {
       "datasource": {
@@ -797,11 +800,11 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select  coalesce(f.tool_name, '(unknown)') as tool_name,  count(distinct f.item_id) as fn_call_done_count,  count(distinct case when f.tool_decision is not null then f.item_id end) as decision_count,  count(distinct case when f.tool_success is not null then f.item_id end) as result_count,  count(distinct case when f.tool_success = true then f.item_id end) as success_count,  round(100.0 * count(distinct case when f.tool_decision is not null then f.item_id end)    / nullif(count(distinct f.item_id), 0), 2) as decision_rate_pct,  round(avg(f.arguments_size), 0) as avg_arguments_bytes,  round((percentile_cont(0.95) within group (order by f.arguments_size))::numeric, 0) as p95_arguments_bytes,  round(avg(f.prep_to_decision_ms), 2) as avg_prep_to_decision_ms from codex_tool_invocation_funnel f where $__timeFilter(f.fn_call_done_at) and ($v$${team:text}$v$ = $v$All$v$ or f.team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or f.user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or f.conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or f.repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or f.model = $v$${model:text}$v$) group by f.tool_name order by fn_call_done_count desc, tool_name;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select tool_name, count(*) as decision_count, count(*) filter (where tool_decision like 'approved%') as approved_count, count(result_at) as result_count, count(*) filter (where tool_success) as success_count, round(100.0 * count(result_at) / nullif(count(*), 0), 2) as result_rate_pct, round(avg(tool_duration_ms), 2) as avg_duration_ms, round(avg(decision_to_result_ms), 0) as avg_decision_to_result_ms, round((percentile_cont(0.95) within group (order by decision_to_result_ms))::numeric, 0) as p95_decision_to_result_ms from calls group by tool_name order by decision_count desc, tool_name;",
           "refId": "A"
         }
       ],
-      "title": "Tool별 Invocation Funnel 집계",
+      "title": "Tool별 Decision → Result 집계",
       "type": "table"
     },
     {
@@ -836,11 +839,11 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select event_time, user_id, session_id, item_id, model, arguments_size from codex_fn_call_events_dashboard where $__timeFilter(event_time) and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and is_done = true order by event_time desc limit 50;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select decision_at, tool_name, tool_decision, tool_success, round(decision_to_result_ms, 0) as decision_to_result_ms, user_id, conversation_id, tool_call_id, model from calls order by decision_at desc limit 50;",
           "refId": "A"
         }
       ],
-      "title": "최근 FnCall Done 이벤트",
+      "title": "최근 Tool Decision",
       "type": "table"
     },
     {
@@ -856,7 +859,7 @@
           "custom": {
             "lineWidth": 2
           },
-          "unit": "bytes"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -886,11 +889,11 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select $__timeGroupAlias(event_time, '5m'), round(avg(arguments_size), 0) as avg_arguments_bytes, round((percentile_cont(0.95) within group (order by arguments_size))::numeric, 0) as p95_arguments_bytes from codex_fn_call_events_dashboard where $__timeFilter(event_time) and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and is_done = true and arguments_size is not null group by 1 order by 1;",
+          "rawSql": "with decisions as (select conversation_id, tool_call_id, min(event_time) as decision_at, (array_agg(tool_decision order by event_time desc))[1] as tool_decision, max(tool_name) as tool_name, max(user_id) as user_id, max(model) as model from codex_tool_events_dashboard where $__timeFilter(event_time) and event_name = 'codex.tool_decision' and tool_call_id is not null and ($v$${team:text}$v$ = $v$All$v$ or team = $v$${team:text}$v$) and ($v$${user_id:text}$v$ = $v$All$v$ or user_id = $v$${user_id:text}$v$) and ($v$${conversation_id:text}$v$ = $v$All$v$ or conversation_id = $v$${conversation_id:text}$v$) and ($v$${repository:text}$v$ = $v$All$v$ or repository = $v$${repository:text}$v$) and ($v$${model:text}$v$ = $v$All$v$ or model = $v$${model:text}$v$) and ($v$${tool:text}$v$ = $v$All$v$ or tool_name = $v$${tool:text}$v$) group by conversation_id, tool_call_id), results as (select conversation_id, tool_call_id, max(event_time) as result_at, bool_and(tool_success) as tool_success, max(tool_duration_ms) as tool_duration_ms from codex_tool_results_dashboard where event_time >= $__timeFrom() and tool_call_id is not null group by conversation_id, tool_call_id), calls as (select d.*, r.result_at, r.tool_success, r.tool_duration_ms, extract(epoch from (r.result_at - d.decision_at)) * 1000 as decision_to_result_ms from decisions d left join results r on r.tool_call_id = d.tool_call_id and r.conversation_id is not distinct from d.conversation_id) select $__timeGroupAlias(decision_at, '5m'), round(avg(decision_to_result_ms), 0) as avg_ms, round((percentile_cont(0.95) within group (order by decision_to_result_ms))::numeric, 0) as p95_ms from calls where result_at is not null group by 1 order by 1;",
           "refId": "A"
         }
       ],
-      "title": "Arguments Size 추이 (avg / p95)",
+      "title": "Decision → Result 소요 시간 추이 (avg / p95)",
       "type": "timeseries"
     }
   ],

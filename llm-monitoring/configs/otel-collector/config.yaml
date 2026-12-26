@@ -17,6 +17,28 @@ processors:
     check_interval: 1s
     limit_mib: 512
     spike_limit_mib: 128
+  # Codex는 metric을 delta로 보내지만 Prometheus Remote Write는 cumulative만 저장한다.
+  deltatocumulative: {}
+  # codex.tool_result의 tool 인자(실행 명령 등) 원문을 저장하지 않는다.
+  attributes/drop_tool_arguments:
+    actions:
+      - key: arguments
+        action: delete
+  # Loki는 stream, 시각, 본문이 같은 log를 중복으로 보고 하나만 저장한다.
+  # Codex는 본문이 비어 있고 Claude Code는 본문이 이벤트 이름뿐이라, 동시에 발생한 log가 유실되지 않도록
+  # 이벤트 이름, session ID, 순번을 본문에 덧붙인다. 정규화가 해석하는 JSON 본문은 바꾸지 않는다.
+  transform/unique_log_body:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        conditions:
+          - log.attributes["event.name"] != nil and not IsMatch(log.body, "^\\s*[\\[{]")
+        statements:
+          - set(log.body, Concat([log.body, " event=", log.attributes["event.name"]], "")) where log.body != nil
+          - set(log.body, Concat(["event=", log.attributes["event.name"]], "")) where log.body == nil
+          - set(log.body, Concat([log.body, " session=", log.attributes["conversation.id"]], "")) where log.attributes["conversation.id"] != nil
+          - set(log.body, Concat([log.body, " session=", log.attributes["session.id"]], "")) where log.attributes["conversation.id"] == nil and log.attributes["session.id"] != nil
+          - set(log.body, Concat([log.body, " seq=", log.attributes["event.sequence"]], "")) where log.attributes["event.sequence"] != nil
   batch:
     send_batch_size: 1024
     timeout: 5s
@@ -56,11 +78,11 @@ service:
   pipelines:
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, attributes/drop_tool_arguments, transform/unique_log_body, batch]
       exporters: [otlp_http/loki, debug]
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, deltatocumulative, batch]
       exporters: [prometheusremotewrite, debug]
     traces:
       receivers: [otlp]

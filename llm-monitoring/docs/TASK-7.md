@@ -26,7 +26,7 @@ Codex CLI
 - `codex_trace_log_correlation_dashboard`가 log event와 trace span을 `trace_id/span_id` 우선, 같은 trace fallback 방식으로 연결한다.
 - `codex_trace_sessions_dashboard`가 trace 단위 세션 집계와 slowest span 요약을 제공한다.
 - `codex_trace_approval_spans_dashboard`가 `op.dispatch.*_approval` span을 별도로 조회할 수 있게 한다.
-- Grafana `Codex Trace Analysis` 대시보드가 세션/병목/API/tool/fn_call correlation과 approval span을 조회한다.
+- Grafana `Codex Trace Analysis` 대시보드가 세션/병목/API/tool/tool decision correlation과 approval span을 조회한다.
 
 ### Trace 저장 정책
 

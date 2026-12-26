@@ -75,6 +75,7 @@ docker exec llm-monitoring-postgres-1 \
 ### 3. Grafana 대시보드 확인
 
 - `Codex Tool Usage`
+  - `Tool Decision → Result` 영역은 `codex.tool_decision`과 `codex.tool_result`를 `conversation_id` + `tool_call_id`로 연결해 승인률, 결과 연결률, 소요 시간을 보여준다.
 
 Grafana 접속 주소:
 
