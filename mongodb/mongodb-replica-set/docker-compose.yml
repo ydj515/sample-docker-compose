@@ -1,6 +1,6 @@
 services:
   mongo1:
-    image: mongo:${MONGO_VERSION:-8.3.18}
+    image: mongo:${MONGO_VERSION:-9.0.9}
     hostname: mongo1
     restart: unless-stopped
     networks:
@@ -36,7 +36,7 @@ services:
       start_period: 20s
 
   mongo2:
-    image: mongo:${MONGO_VERSION:-8.3.18}
+    image: mongo:${MONGO_VERSION:-9.0.9}
     hostname: mongo2
     restart: unless-stopped
     networks:
@@ -72,7 +72,7 @@ services:
       start_period: 20s
 
   mongo3:
-    image: mongo:${MONGO_VERSION:-8.3.18}
+    image: mongo:${MONGO_VERSION:-9.0.9}
     hostname: mongo3
     restart: unless-stopped
     networks:
@@ -108,7 +108,7 @@ services:
       start_period: 20s
 
   replica-set-init:
-    image: mongo:${MONGO_VERSION:-8.3.18}
+    image: mongo:${MONGO_VERSION:-9.0.9}
     restart: "no"
     networks:
       - mongodb_replica_set_network
