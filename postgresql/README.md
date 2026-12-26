@@ -106,9 +106,9 @@ docker compose down -v
 |-----------------------------|--------------|------------------------------------------------|
 | postgresql-17               | 17.12        | 기본 구성                                          |
 | postgis                     | 17.11        | PostGIS 3.6.4                                  |
-| pgvector                    | 17.11        | pgvector 0.8.6                                 |
+| pgvector                    | 17.12        | pgvector 0.8.7                                 |
 | pg-search                   | 17.11        | ParadeDB 0.25.10                               |
-| timescaledb                 | 17.11        | TimescaleDB 2.30.1                             |
+| timescaledb                 | 17.12        | TimescaleDB 2.30.3                             |
 | citus                       | 17.10        | Citus 14.2.0, 다중 노드 coordinator에 pg_cron 1.6.8 |
 | pg-cron                     | 17.12        | pg_cron 1.6.8                                  |
 | pg-stat-statements, pg-trgm | 17.12        | PostgreSQL contrib                             |
