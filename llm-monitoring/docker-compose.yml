@@ -26,7 +26,7 @@ services:
       - "${INGEST_GATEWAY_PORT:-4318}:4318"
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.150.1
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otelcol-contrib/config.yaml"]
     restart: unless-stopped
     volumes:
@@ -39,7 +39,7 @@ services:
       - tempo
 
   loki:
-    image: grafana/loki:3.6.10
+    image: grafana/loki:3.6.24
     command: ["-config.file=/etc/loki/config.yml"]
     restart: unless-stopped
     volumes:
@@ -49,7 +49,7 @@ services:
       - "3100:3100"
 
   prometheus:
-    image: prom/prometheus:v3.5.2
+    image: prom/prometheus:v3.13.7
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
@@ -65,7 +65,7 @@ services:
       - "9090:9090"
 
   tempo:
-    image: grafana/tempo:2.10.4
+    image: grafana/tempo:2.10.11
     command: ["-config.file=/etc/tempo/config.yml"]
     restart: unless-stopped
     volumes:
@@ -188,7 +188,7 @@ services:
       - ./:/app
 
   grafana:
-    image: grafana/grafana:13.0.1
+    image: grafana/grafana:13.4.1
     restart: unless-stopped
     depends_on:
       - alertmanager
@@ -214,7 +214,7 @@ services:
       - "3000:3000"
 
   alertmanager:
-    image: prom/alertmanager:v0.32.0
+    image: prom/alertmanager:v0.35.1
     command:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
       - "--storage.path=/alertmanager"

@@ -104,25 +104,25 @@ PostgreSQL 정규화 스키마에서는 대시보드와 비용 계산을 단순�
 | `ops-exporter` | 운영 메트릭 노출 | `9107` |
 | `cron-scheduler` | 정규화/비용/retention 주기 실행 | 없음 |
 
-2026-04-28 기준으로 실제 기동 및 호환성 검증을 마친 버전 조합은 아래와 같다.
+2026-12-26 기준으로 실제 기동 및 호환성 검증을 마친 버전 조합은 아래와 같다.
 
 | 서비스 | 버전 |
 |--------|------|
-| OTel Collector Contrib | `0.150.1` |
-| Loki | `3.6.10` |
-| Prometheus | `3.5.2` |
-| Tempo | `2.10.4` |
-| Grafana | `13.0.1` |
-| Alertmanager | `0.32.0` |
+| OTel Collector Contrib | `0.167.0` |
+| Loki | `3.6.24` |
+| Prometheus | `3.13.7` |
+| Tempo | `2.10.11` |
+| Grafana | `13.4.1` |
+| Alertmanager | `0.35.1` |
 | PostgreSQL | `17.12` |
 
 버전 선정 원칙은 다음과 같다.
 
 - PostgreSQL은 메이저 `17`의 최신 안정 패치로 고정한다.
-- Prometheus는 공식 다운로드 페이지에서 `LTS`로 표기하는 `3.5.2`를 사용한다.
+- Prometheus는 공식 다운로드 페이지에서 `LTS`로 표기하는 `3.13.7`을 사용한다.
 - Grafana는 `13.x` 계열까지 올린 뒤 provisioning, datasource, dashboard 호환성을 실제로 다시 검증한다.
 - Tempo, Alertmanager, OTel Collector는 현재 설정과 호환성이 확인된 안정 패치를 사용한다.
-- Loki는 최신 기능 브랜치보다 로컬 참조 스택 호환성이 좋은 `3.6.x` 최신 패치 `3.6.10`을 사용한다.
+- Loki는 최신 기능 브랜치보다 로컬 참조 스택 호환성이 좋은 `3.6.x` 최신 패치 `3.6.24`를 사용한다.
 
 현재 로컬 참조 스택의 데이터 흐름은 아래와 같다.
 
